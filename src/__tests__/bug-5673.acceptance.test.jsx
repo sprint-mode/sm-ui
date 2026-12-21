@@ -19,8 +19,21 @@ var NIK_RESULTS = {
 }
 var WAIT = { timeout: 3000 }
 
-beforeEach(function() { localStorage.clear() })
-afterEach(function() { cleanup(); vi.restoreAllMocks(); localStorage.clear() })
+// Node 25 and later define their own localStorage, undefined without
+// --localstorage-file, over jsdom's (see siteheader.test.jsx); install an empty
+// in-memory stub for every test.
+function installLocalStorage() {
+  var store = new Map()
+  vi.stubGlobal('localStorage', {
+    getItem: function(k) { return store.has(k) ? store.get(k) : null },
+    setItem: function(k, v) { store.set(k, String(v)) },
+    removeItem: function(k) { store.delete(k) },
+    clear: function() { store.clear() },
+  })
+}
+
+beforeEach(function() { installLocalStorage() })
+afterEach(function() { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals() })
 
 function onSearch(query) {
   if (query === 'Ni') return Promise.resolve(NI_RESULTS)

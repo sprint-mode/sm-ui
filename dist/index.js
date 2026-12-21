@@ -108460,7 +108460,7 @@ var gNe = function(e) {
 		var t = E && E.includes("@") ? E : void 0;
 		N(null), J("waiting");
 		var n = Ue();
-		import("./esm-Blv-p25D.js").then(function(e) {
+		import("./esm-DTMRi2v3.js").then(function(e) {
 			return fetch(ke + "/auth/webauthn/login/options", {
 				method: "POST",
 				headers: { "Content-Type": "application/json" },
@@ -108495,7 +108495,7 @@ var gNe = function(e) {
 		});
 	}
 	function Ge(e) {
-		e.preventDefault(), !we && (Te(!0), import("./esm-Blv-p25D.js").then(function(e) {
+		e.preventDefault(), !we && (Te(!0), import("./esm-DTMRi2v3.js").then(function(e) {
 			return fetch(ke + "/auth/webauthn/register/options", {
 				method: "POST",
 				credentials: "include"
@@ -110779,7 +110779,7 @@ function NNe({ base: e }) {
 		l();
 	}, [e]);
 	function d() {
-		a || (o(!0), c(null), import("./esm-Blv-p25D.js").then(function(t) {
+		a || (o(!0), c(null), import("./esm-DTMRi2v3.js").then(function(t) {
 			return fetch(e + "/auth/webauthn/register/options", {
 				method: "POST",
 				credentials: "include"

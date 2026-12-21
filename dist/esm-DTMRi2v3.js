@@ -24,7 +24,8 @@ function i(e) {
 	return {
 		...e,
 		id: t(n),
-		transports: e.transports
+		transports: e.transports,
+		type: e.type
 	};
 }
 //#endregion
@@ -146,9 +147,9 @@ function u(e) {
 //#region node_modules/@simplewebauthn/browser/esm/methods/startRegistration.js
 async function d(r) {
 	!r.optionsJSON && r.challenge && (console.warn("startRegistration() was not called correctly. It will try to continue with the provided options, but this call should be refactored to use the expected call structure instead. See https://simplewebauthn.dev/docs/packages/browser#typeerror-cannot-read-properties-of-undefined-reading-challenge for more information."), r = { optionsJSON: r });
-	let { optionsJSON: a, useAutoRegister: o = !1 } = r;
+	let { optionsJSON: a, useAutoRegister: o = !1, overrideCreateOptions: l } = r;
 	if (!n()) throw Error("WebAuthn is not supported in this browser");
-	let l = {
+	let d = {
 		...a,
 		challenge: t(a.challenge),
 		user: {
@@ -156,53 +157,53 @@ async function d(r) {
 			id: t(a.user.id)
 		},
 		excludeCredentials: a.excludeCredentials?.map(i)
-	}, d = {};
-	o && (d.mediation = "conditional"), d.publicKey = l, d.signal = c.createNewAbortSignal();
-	let p;
+	}, p = {};
+	o && (p.mediation = "conditional"), p.publicKey = d, p.signal = c.createNewAbortSignal(), l && (p = l(p));
+	let m;
 	try {
-		p = await navigator.credentials.create(d);
+		m = await navigator.credentials.create(p);
 	} catch (e) {
 		throw s({
 			error: e,
-			options: d
+			options: p
 		});
 	}
-	if (!p) throw Error("Registration was not completed");
-	let { id: m, rawId: h, response: g, type: _ } = p, v;
-	typeof g.getTransports == "function" && (v = g.getTransports());
-	let y;
-	if (typeof g.getPublicKeyAlgorithm == "function") try {
-		y = g.getPublicKeyAlgorithm();
+	if (!m) throw Error("Registration was not completed");
+	let { id: h, rawId: g, response: _, type: v } = m, y;
+	typeof _.getTransports == "function" && (y = _.getTransports());
+	let b;
+	if (typeof _.getPublicKeyAlgorithm == "function") try {
+		b = _.getPublicKeyAlgorithm();
 	} catch (e) {
 		f("getPublicKeyAlgorithm()", e);
 	}
-	let b;
-	if (typeof g.getPublicKey == "function") try {
-		let t = g.getPublicKey();
-		t !== null && (b = e(t));
+	let x;
+	if (typeof _.getPublicKey == "function") try {
+		let t = _.getPublicKey();
+		t !== null && (x = e(t));
 	} catch (e) {
 		f("getPublicKey()", e);
 	}
-	let x;
-	if (typeof g.getAuthenticatorData == "function") try {
-		x = e(g.getAuthenticatorData());
+	let S;
+	if (typeof _.getAuthenticatorData == "function") try {
+		S = e(_.getAuthenticatorData());
 	} catch (e) {
 		f("getAuthenticatorData()", e);
 	}
 	return {
-		id: m,
-		rawId: e(h),
+		id: h,
+		rawId: e(g),
 		response: {
-			attestationObject: e(g.attestationObject),
-			clientDataJSON: e(g.clientDataJSON),
-			transports: v,
-			publicKeyAlgorithm: y,
-			publicKey: b,
-			authenticatorData: x
+			attestationObject: e(_.attestationObject),
+			clientDataJSON: e(_.clientDataJSON),
+			transports: y,
+			publicKeyAlgorithm: b,
+			publicKey: x,
+			authenticatorData: S
 		},
-		type: _,
-		clientExtensionResults: p.getClientExtensionResults(),
-		authenticatorAttachment: u(p.authenticatorAttachment)
+		type: v,
+		clientExtensionResults: m.getClientExtensionResults(),
+		authenticatorAttachment: u(m.authenticatorAttachment)
 	};
 }
 function f(e, t) {
@@ -255,44 +256,44 @@ function h({ error: e, options: t }) {
 //#region node_modules/@simplewebauthn/browser/esm/methods/startAuthentication.js
 async function g(r) {
 	!r.optionsJSON && r.challenge && (console.warn("startAuthentication() was not called correctly. It will try to continue with the provided options, but this call should be refactored to use the expected call structure instead. See https://simplewebauthn.dev/docs/packages/browser#typeerror-cannot-read-properties-of-undefined-reading-challenge for more information."), r = { optionsJSON: r });
-	let { optionsJSON: a, useBrowserAutofill: o = !1, verifyBrowserAutofillInput: s = !0 } = r;
+	let { optionsJSON: a, useBrowserAutofill: o = !1, verifyBrowserAutofillInput: s = !0, overrideGetOptions: l } = r;
 	if (!n()) throw Error("WebAuthn is not supported in this browser");
-	let l;
-	a.allowCredentials?.length !== 0 && (l = a.allowCredentials?.map(i));
-	let d = {
+	let d;
+	a.allowCredentials?.length !== 0 && (d = a.allowCredentials?.map(i));
+	let f = {
 		...a,
 		challenge: t(a.challenge),
-		allowCredentials: l
-	}, f = {};
+		allowCredentials: d
+	}, m = {};
 	if (o) {
 		if (!await p()) throw Error("Browser does not support WebAuthn autofill");
 		if (document.querySelectorAll("input[autocomplete$='webauthn']").length < 1 && s) throw Error("No <input> with \"webauthn\" as the only or last value in its `autocomplete` attribute was detected");
-		f.mediation = "conditional", d.allowCredentials = [];
+		m.mediation = "conditional", f.allowCredentials = [];
 	}
-	f.publicKey = d, f.signal = c.createNewAbortSignal();
-	let m;
+	m.publicKey = f, m.signal = c.createNewAbortSignal(), l && (m = l(m));
+	let g;
 	try {
-		m = await navigator.credentials.get(f);
+		g = await navigator.credentials.get(m);
 	} catch (e) {
 		throw h({
 			error: e,
-			options: f
+			options: m
 		});
 	}
-	if (!m) throw Error("Authentication was not completed");
-	let { id: g, rawId: _, response: v, type: y } = m, b;
-	return v.userHandle && (b = e(v.userHandle)), {
-		id: g,
-		rawId: e(_),
+	if (!g) throw Error("Authentication was not completed");
+	let { id: _, rawId: v, response: y, type: b } = g, x;
+	return y.userHandle && (x = e(y.userHandle)), {
+		id: _,
+		rawId: e(v),
 		response: {
-			authenticatorData: e(v.authenticatorData),
-			clientDataJSON: e(v.clientDataJSON),
-			signature: e(v.signature),
-			userHandle: b
+			authenticatorData: e(y.authenticatorData),
+			clientDataJSON: e(y.clientDataJSON),
+			signature: e(y.signature),
+			userHandle: x
 		},
-		type: y,
-		clientExtensionResults: m.getClientExtensionResults(),
-		authenticatorAttachment: u(m.authenticatorAttachment)
+		type: b,
+		clientExtensionResults: g.getClientExtensionResults(),
+		authenticatorAttachment: u(g.authenticatorAttachment)
 	};
 }
 //#endregion
