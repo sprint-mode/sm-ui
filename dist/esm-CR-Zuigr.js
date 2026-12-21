@@ -1,24 +1,21 @@
-//#region node_modules/@simplewebauthn/browser/esm/helpers/bufferToBase64URLString.js
+// node_modules/@simplewebauthn/browser/esm/helpers/bufferToBase64URLString.js
 function e(e) {
 	let t = new Uint8Array(e), n = "";
 	for (let e of t) n += String.fromCharCode(e);
 	return btoa(n).replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "");
 }
-//#endregion
-//#region node_modules/@simplewebauthn/browser/esm/helpers/base64URLStringToBuffer.js
+// node_modules/@simplewebauthn/browser/esm/helpers/base64URLStringToBuffer.js
 function t(e) {
 	let t = e.replace(/-/g, "+").replace(/_/g, "/"), n = (4 - t.length % 4) % 4, r = t.padEnd(t.length + n, "="), i = atob(r), a = new ArrayBuffer(i.length), o = new Uint8Array(a);
 	for (let e = 0; e < i.length; e++) o[e] = i.charCodeAt(e);
 	return a;
 }
-//#endregion
-//#region node_modules/@simplewebauthn/browser/esm/helpers/browserSupportsWebAuthn.js
+// node_modules/@simplewebauthn/browser/esm/helpers/browserSupportsWebAuthn.js
 function n() {
 	return r.stubThis(globalThis?.PublicKeyCredential !== void 0 && typeof globalThis.PublicKeyCredential == "function");
 }
 var r = { stubThis: (e) => e };
-//#endregion
-//#region node_modules/@simplewebauthn/browser/esm/helpers/toPublicKeyCredentialDescriptor.js
+// node_modules/@simplewebauthn/browser/esm/helpers/toPublicKeyCredentialDescriptor.js
 function i(e) {
 	let { id: n } = e;
 	return {
@@ -27,13 +24,11 @@ function i(e) {
 		transports: e.transports
 	};
 }
-//#endregion
-//#region node_modules/@simplewebauthn/browser/esm/helpers/isValidDomain.js
+// node_modules/@simplewebauthn/browser/esm/helpers/isValidDomain.js
 function a(e) {
 	return e === "localhost" || /^((xn--[a-z0-9-]+|[a-z0-9]+(-[a-z0-9]+)*)\.)+([a-z]{2,}|xn--[a-z0-9-]+)$/i.test(e);
 }
-//#endregion
-//#region node_modules/@simplewebauthn/browser/esm/helpers/webAuthnError.js
+// node_modules/@simplewebauthn/browser/esm/helpers/webAuthnError.js
 var o = class extends Error {
 	constructor({ message: e, code: t, cause: n, name: r }) {
 		super(e, { cause: n }), Object.defineProperty(this, "code", {
@@ -44,8 +39,7 @@ var o = class extends Error {
 		}), this.name = r ?? n.name, this.code = t;
 	}
 };
-//#endregion
-//#region node_modules/@simplewebauthn/browser/esm/helpers/identifyRegistrationError.js
+// node_modules/@simplewebauthn/browser/esm/helpers/identifyRegistrationError.js
 function s({ error: e, options: t }) {
 	let { publicKey: n } = t;
 	if (!n) throw Error("options was missing required publicKey property");
@@ -142,8 +136,7 @@ var c = new class {
 function u(e) {
 	if (e && !(l.indexOf(e) < 0)) return e;
 }
-//#endregion
-//#region node_modules/@simplewebauthn/browser/esm/methods/startRegistration.js
+// node_modules/@simplewebauthn/browser/esm/methods/startRegistration.js
 async function d(r) {
 	!r.optionsJSON && r.challenge && (console.warn("startRegistration() was not called correctly. It will try to continue with the provided options, but this call should be refactored to use the expected call structure instead. See https://simplewebauthn.dev/docs/packages/browser#typeerror-cannot-read-properties-of-undefined-reading-challenge for more information."), r = { optionsJSON: r });
 	let { optionsJSON: a, useAutoRegister: o = !1 } = r;
@@ -156,9 +149,8 @@ async function d(r) {
 			id: t(a.user.id)
 		},
 		excludeCredentials: a.excludeCredentials?.map(i)
-	}, d = {};
+	}, d = {}, p;
 	o && (d.mediation = "conditional"), d.publicKey = l, d.signal = c.createNewAbortSignal();
-	let p;
 	try {
 		p = await navigator.credentials.create(d);
 	} catch (e) {
@@ -168,22 +160,18 @@ async function d(r) {
 		});
 	}
 	if (!p) throw Error("Registration was not completed");
-	let { id: m, rawId: h, response: g, type: _ } = p, v;
-	typeof g.getTransports == "function" && (v = g.getTransports());
-	let y;
-	if (typeof g.getPublicKeyAlgorithm == "function") try {
+	let { id: m, rawId: h, response: g, type: _ } = p, v, y, b, x;
+	if (typeof g.getTransports == "function" && (v = g.getTransports()), typeof g.getPublicKeyAlgorithm == "function") try {
 		y = g.getPublicKeyAlgorithm();
 	} catch (e) {
 		f("getPublicKeyAlgorithm()", e);
 	}
-	let b;
 	if (typeof g.getPublicKey == "function") try {
 		let t = g.getPublicKey();
 		t !== null && (b = e(t));
 	} catch (e) {
 		f("getPublicKey()", e);
 	}
-	let x;
 	if (typeof g.getAuthenticatorData == "function") try {
 		x = e(g.getAuthenticatorData());
 	} catch (e) {
@@ -206,18 +194,17 @@ async function d(r) {
 	};
 }
 function f(e, t) {
-	console.warn(`The browser extension that intercepted this WebAuthn API call incorrectly implemented ${e}. You should report this error to them.\n`, t);
+	console.warn(`The browser extension that intercepted this WebAuthn API call incorrectly implemented ${e}. You should report this error to them.
+`, t);
 }
-//#endregion
-//#region node_modules/@simplewebauthn/browser/esm/helpers/browserSupportsWebAuthnAutofill.js
+// node_modules/@simplewebauthn/browser/esm/helpers/browserSupportsWebAuthnAutofill.js
 function p() {
 	if (!n()) return m.stubThis(new Promise((e) => e(!1)));
 	let e = globalThis.PublicKeyCredential;
 	return e?.isConditionalMediationAvailable === void 0 ? m.stubThis(new Promise((e) => e(!1))) : m.stubThis(e.isConditionalMediationAvailable());
 }
 var m = { stubThis: (e) => e };
-//#endregion
-//#region node_modules/@simplewebauthn/browser/esm/helpers/identifyAuthenticationError.js
+// node_modules/@simplewebauthn/browser/esm/helpers/identifyAuthenticationError.js
 function h({ error: e, options: t }) {
 	let { publicKey: n } = t;
 	if (!n) throw Error("options was missing required publicKey property");
@@ -251,26 +238,23 @@ function h({ error: e, options: t }) {
 	});
 	return e;
 }
-//#endregion
-//#region node_modules/@simplewebauthn/browser/esm/methods/startAuthentication.js
+// node_modules/@simplewebauthn/browser/esm/methods/startAuthentication.js
 async function g(r) {
 	!r.optionsJSON && r.challenge && (console.warn("startAuthentication() was not called correctly. It will try to continue with the provided options, but this call should be refactored to use the expected call structure instead. See https://simplewebauthn.dev/docs/packages/browser#typeerror-cannot-read-properties-of-undefined-reading-challenge for more information."), r = { optionsJSON: r });
-	let { optionsJSON: a, useBrowserAutofill: o = !1, verifyBrowserAutofillInput: s = !0 } = r;
+	let { optionsJSON: a, useBrowserAutofill: o = !1, verifyBrowserAutofillInput: s = !0 } = r, l;
 	if (!n()) throw Error("WebAuthn is not supported in this browser");
-	let l;
 	a.allowCredentials?.length !== 0 && (l = a.allowCredentials?.map(i));
 	let d = {
 		...a,
 		challenge: t(a.challenge),
 		allowCredentials: l
-	}, f = {};
+	}, f = {}, m;
 	if (o) {
 		if (!await p()) throw Error("Browser does not support WebAuthn autofill");
 		if (document.querySelectorAll("input[autocomplete$='webauthn']").length < 1 && s) throw Error("No <input> with \"webauthn\" as the only or last value in its `autocomplete` attribute was detected");
 		f.mediation = "conditional", d.allowCredentials = [];
 	}
 	f.publicKey = d, f.signal = c.createNewAbortSignal();
-	let m;
 	try {
 		m = await navigator.credentials.get(f);
 	} catch (e) {
@@ -295,5 +279,4 @@ async function g(r) {
 		authenticatorAttachment: u(m.authenticatorAttachment)
 	};
 }
-//#endregion
 export { g as startAuthentication, d as startRegistration };
