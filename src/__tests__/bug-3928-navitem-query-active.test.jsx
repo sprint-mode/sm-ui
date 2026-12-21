@@ -9,6 +9,7 @@ import { render, fireEvent, act } from '@testing-library/react'
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { MemoryRouter, useNavigate } from 'react-router-dom'
 import Layout from '../Layout.tsx'
+import { installLocalStorage } from './local-storage-stub.js'
 
 function makeSession() {
   return {
@@ -72,18 +73,6 @@ function activeLabels(root) {
 
 function section(label) {
   return document.querySelector('.ps-section[data-label="' + label + '"]')
-}
-
-// Some Node runtimes leave jsdom's localStorage undefined (see
-// siteheader.test.jsx); install a minimal in-memory stub for every test.
-function installLocalStorage() {
-  var store = new Map()
-  vi.stubGlobal('localStorage', {
-    getItem: function(k) { return store.has(k) ? store.get(k) : null },
-    setItem: function(k, v) { store.set(k, String(v)) },
-    removeItem: function(k) { store.delete(k) },
-    clear: function() { store.clear() },
-  })
 }
 
 beforeEach(function() {

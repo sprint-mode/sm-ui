@@ -1,21 +1,10 @@
 import React from "react";
 import { render, screen, fireEvent, cleanup } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { SiteHeader } from "../SiteHeader.tsx";
 import { formatPageTitle, siteThemeSnippet } from "../site-helpers.ts";
-
-// jsdom in this setup does not provide localStorage; install a minimal stub so
-// the sm-theme storage contract can be exercised the way the browser runs it.
-function installLocalStorage() {
-  const store = new Map();
-  globalThis.localStorage = {
-    getItem: (k) => (store.has(k) ? store.get(k) : null),
-    setItem: (k, v) => store.set(k, String(v)),
-    removeItem: (k) => store.delete(k),
-    clear: () => store.clear(),
-  };
-}
+import { installLocalStorage } from "./local-storage-stub.js";
 
 const CAPITAL = {
   subdomain: "capital",
@@ -37,6 +26,7 @@ afterEach(() => {
   document.documentElement.removeAttribute("data-theme");
   document.documentElement.style.removeProperty("--accent");
   document.documentElement.style.removeProperty("--accent-10");
+  vi.unstubAllGlobals();
 });
 
 describe("SiteHeader (logged-out marketing shell)", () => {
