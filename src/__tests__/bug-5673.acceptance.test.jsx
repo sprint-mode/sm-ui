@@ -19,8 +19,14 @@ var NIK_RESULTS = {
 }
 var WAIT = { timeout: 3000 }
 
-beforeEach(function() { localStorage.clear() })
-afterEach(function() { cleanup(); vi.restoreAllMocks(); localStorage.clear() })
+// Node 25 and later define their own global localStorage, which is undefined
+// without --localstorage-file, and Vitest keeps it instead of jsdom's. Use the
+// Storage of the jsdom window (Vitest's `jsdom` global), as a browser does.
+beforeEach(function() {
+  vi.stubGlobal('localStorage', globalThis.jsdom.window.localStorage)
+  localStorage.clear()
+})
+afterEach(function() { cleanup(); vi.restoreAllMocks(); localStorage.clear(); vi.unstubAllGlobals() })
 
 function onSearch(query) {
   if (query === 'Ni') return Promise.resolve(NI_RESULTS)

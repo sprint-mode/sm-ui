@@ -37,7 +37,10 @@ function tileBackground(props) {
   )
   var tile = out.container.querySelector('.ps-section-icon')
   expect(tile).not.toBeNull()
-  var bg = tile.style.background || tile.style.backgroundColor
+  // The background-color longhand holds the tile colour: jsdom 31 serializes the
+  // shorthand `background: transparent` as `none`. A var() value leaves the
+  // longhand empty (pending substitution), so fall back to the shorthand.
+  var bg = tile.style.backgroundColor || tile.style.background
   out.unmount()
   return bg
 }
@@ -53,8 +56,9 @@ describe('section icon tile (BUG-4588)', () => {
 
   it('a hex sectionColor keeps the 12% alpha the old "1f" suffix gave', () => {
     expect(Math.round((0x1f / 255) * 100)).toBe(12)
-    // jsdom normalises the hex inside color-mix() to rgb(); the mix and alpha are what matter.
-    expect(tileBackground({ sectionColor: '#2362ea' })).toMatch(/^color-mix\(in srgb, (#2362ea|rgb\(35, 98, 234\)) 12%, transparent\)$/)
+    // jsdom normalises the hex inside color-mix() to rgb(), and jsdom 31 also writes
+    // the share of transparent (88%); the mix and alpha are what matter.
+    expect(tileBackground({ sectionColor: '#2362ea' })).toMatch(/^color-mix\(in srgb, (#2362ea|rgb\(35, 98, 234\)) 12%, transparent( 88%)?\)$/)
   })
 
   it('no sectionColor: the default colour gives a valid tile in light mode', () => {
