@@ -1,4 +1,4 @@
-//#region src/auth.ts
+// src/auth.ts
 async function e(e, t) {
 	var n = {
 		alg: "HS256",
@@ -48,47 +48,46 @@ async function r(e, r, i) {
 	return a ? await t(a, r.JWT_SECRET) : null;
 }
 function i() {
-	for (var e = "abcdefghijklmnopqrstuvwxyz0123456789", t = "", n = crypto.getRandomValues(new Uint8Array(48)), r = 0; r < 48; r++) t += e[n[r] % e.length];
+	for (var e = "abcdefghijklmnopqrstuvwxyz0123456789", t = "", n = crypto.getRandomValues(/* @__PURE__ */ new Uint8Array(48)), r = 0; r < 48; r++) t += e[n[r] % e.length];
 	return t;
 }
 function a(e) {
-	var t = Array.from(crypto.getRandomValues(new Uint8Array(8))).map(function(e) {
+	var t = Array.from(crypto.getRandomValues(/* @__PURE__ */ new Uint8Array(8))).map(function(e) {
 		return e.toString(16).padStart(2, "0");
 	}).join("");
 	return e + "_" + t;
 }
-var o = "0.1.0", s = "https://api.sprintmode.ai";
-function c(e, t) {
-	var n = t && t.baseUrl || e.SM_API_URL || s;
+function o(e, t) {
+	var n = t && t.baseUrl || e.SM_API_URL || "https://api.sprintmode.ai";
 	async function r(t, r, i, a) {
-		var s = {
+		var o = {
 			"Content-Type": "application/json",
-			"X-SM-Platform": "sm-ui/" + o,
+			"X-SM-Platform": "sm-ui/0.1.0",
 			"CF-Access-Client-Id": e.SM_API_CLIENT_ID || "",
 			"CF-Access-Client-Secret": e.SM_API_CLIENT_SECRET || ""
 		};
 		a && Object.keys(a).forEach(function(e) {
-			s[e] = a[e];
+			o[e] = a[e];
 		});
-		var c = {
+		var s = {
 			method: t,
-			headers: s
+			headers: o
 		};
-		i && t !== "GET" && (c.body = JSON.stringify(i));
-		var l = await fetch(n + r, c);
-		if (!l.ok) {
-			var u = await l.text(), d;
+		i && t !== "GET" && (s.body = JSON.stringify(i));
+		var c = await fetch(n + r, s);
+		if (!c.ok) {
+			var l = await c.text(), u;
 			try {
-				d = JSON.parse(u);
+				u = JSON.parse(l);
 			} catch {
-				d = {
+				u = {
 					ok: !1,
-					error: u
+					error: l
 				};
 			}
-			return d._status = l.status, d;
+			return u._status = c.status, u;
 		}
-		return l.json();
+		return c.json();
 	}
 	return {
 		get: function(e, t) {
@@ -127,5 +126,4 @@ function c(e, t) {
 		}
 	};
 }
-//#endregion
-export { c as createSmApiClient, a as generateId, i as generateToken, n as getSession, r as requireAuth, e as signJWT, t as verifyJWT };
+export { o as createSmApiClient, a as generateId, i as generateToken, n as getSession, r as requireAuth, e as signJWT, t as verifyJWT };

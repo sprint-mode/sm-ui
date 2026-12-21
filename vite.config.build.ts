@@ -14,6 +14,10 @@ export default defineConfig({
       include: ['src/**/*.ts', 'src/**/*.tsx', 'src/**/*.js', 'src/**/*.jsx'],
       exclude: ['src/__tests__', 'src/user-menu-standalone.ts', 'src/inbox-page-standalone.ts'],
       outDir: 'dist',
+      // Keep declarations in dist/src/, where package.json "types" and
+      // "exports" point. vite-plugin-dts 5.1 with TypeScript 6 otherwise
+      // roots them at src/ and writes them to dist/.
+      entryRoot: '.',
       tsconfigPath: './tsconfig.json',
       pathsToAliases: false,
       rollupTypes: true,
