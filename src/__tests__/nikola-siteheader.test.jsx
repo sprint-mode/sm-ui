@@ -7,16 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { SiteHeader } from "../SiteHeader.tsx";
 import { siteThemeSnippet } from "../site-helpers.ts";
-
-function installLocalStorage() {
-  const store = new Map();
-  globalThis.localStorage = {
-    getItem: (k) => (store.has(k) ? store.get(k) : null),
-    setItem: (k, v) => store.set(k, String(v)),
-    removeItem: (k) => store.delete(k),
-    clear: () => store.clear(),
-  };
-}
+import { installLocalStorage } from "./local-storage-stub.js";
 
 const CONFIG = {
   subdomain: "website",
@@ -68,6 +59,7 @@ afterEach(() => {
   document.documentElement.style.removeProperty("--accent");
   document.documentElement.style.removeProperty("--accent-10");
   document.body.innerHTML = "";
+  vi.unstubAllGlobals();
 });
 
 describe("Nikola 19: stored theme hydrates without a mismatch", () => {

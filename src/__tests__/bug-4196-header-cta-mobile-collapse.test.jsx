@@ -23,6 +23,7 @@ import { render } from '@testing-library/react'
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { MemoryRouter } from 'react-router-dom'
 import Layout from '../Layout.tsx'
+import { installLocalStorage } from './local-storage-stub.js'
 
 var __dirname = path.dirname(fileURLToPath(import.meta.url))
 var shellCss = readFileSync(path.resolve(__dirname, '../shell.css'), 'utf8')
@@ -52,16 +53,6 @@ function renderLayout() {
       })
     )
   )
-}
-
-function installLocalStorage() {
-  var store = new Map()
-  vi.stubGlobal('localStorage', {
-    getItem: function(k) { return store.has(k) ? store.get(k) : null },
-    setItem: function(k, v) { store.set(k, String(v)) },
-    removeItem: function(k) { store.delete(k) },
-    clear: function() { store.clear() },
-  })
 }
 
 beforeEach(function() {
